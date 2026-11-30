@@ -7,11 +7,11 @@ export default function Header() {
 
 const navItems = [
   { label: 'A Essência', href: '#sobre' },
-  { label: 'Galeria', href: '#galeria' },
+  { label: 'Depoimentos', href: '#depoimentos' },
   { label: 'Coleções', href: '#colecoes' },
   { label: 'Corporativo', href: '#corporativo' },
+  { label: 'Artigos', href: '#artigos' },
   { label: 'Dúvidas', href: '#faq' },
-  { label: 'Depoimentos', href: '#depoimentos' },
 ];
 
   return (

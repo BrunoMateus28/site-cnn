@@ -2,11 +2,11 @@ import React from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
-import ImageGallery from './components/ImageGallery';
+import Testimonials from './components/Testimonials';
 import BasketCard from './components/BasketCard';
 import Corporate from './components/Corporate';
+import Blog from './components/Blog';
 import Faq from './components/Faq';
-import Testimonials from './components/Testimonials';
 import Footer from './components/Footer';
 import { BASKETS } from './data/basketsData';
 
@@ -16,10 +16,9 @@ export default function App() {
       <Header />
       <Hero />
       <About />
+      <Testimonials />
 
-      <ImageGallery />
-
-      <section id="colecoes" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="colecoes" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-[#EBE3DC]">
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
           <h2 className="text-3xl sm:text-4xl font-serif text-[#4A3B32]">Nossas Coleções</h2>
           <p className="text-[#6B5B52] font-light">
@@ -35,8 +34,8 @@ export default function App() {
       </section>
 
       <Corporate />
-      <Faq /> 
-      <Testimonials />
+      <Blog />
+      <Faq />
       <Footer />
     </div>
   );

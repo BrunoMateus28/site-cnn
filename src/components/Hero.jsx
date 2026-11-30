@@ -1,9 +1,18 @@
 import React from 'react';
 import { ChevronRight, MessageCircle, Sparkles } from 'lucide-react';
+import { ASSET_IMAGES } from '../data/basketsData';
 
 export default function Hero() {
   return (
-    <section className="relative py-20 lg:py-32 overflow-hidden bg-[#5f6971]">
+    <section
+      className="relative py-20 lg:py-32 overflow-hidden bg-[#5f6971] bg-cover bg-center"
+      style={{
+        backgroundImage: `url(${ASSET_IMAGES.fundoPano})`,
+      }}
+    >
+      {/* Camada de contraste para leitura */}
+      <div className="absolute inset-0 bg-[#2C221E]/65 backdrop-blur-[1px]" />
+
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-3xl mx-auto space-y-6">
           <div className="inline-flex items-center gap-2 bg-[#F4EFEA]/10 border border-[#F4EFEA]/20 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest text-[#F4EFEA]">
