@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { BookOpen, Calendar, Clock, ArrowRight, X, Award } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, X, Award } from 'lucide-react';
 import { AUTHOR_ELINEIDE, BLOG_POSTS } from '../data/blogData';
 
 export default function Blog() {
@@ -65,7 +65,7 @@ export default function Blog() {
           ))}
         </div>
 
-        {/* Cartão da Autora - Elineide Silva */}
+        {/* Cartão da Fundadora - Elineide Silva */}
         <div className="bg-white rounded-3xl p-8 sm:p-10 border border-[#EBE3DC] shadow-sm max-w-4xl mx-auto flex flex-col sm:flex-row items-center gap-8">
           <div className="shrink-0">
             <img
@@ -79,7 +79,7 @@ export default function Blog() {
           </div>
           <div className="space-y-3 text-center sm:text-left">
             <div className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[#D4A373]">
-              <Award className="w-4 h-4" /> Sobre a Autora
+              <Award className="w-4 h-4" /> Sobre a Fundadora
             </div>
             <div>
               <h3 className="text-2xl font-serif text-[#4A3B32] font-medium">
@@ -127,23 +127,6 @@ export default function Blog() {
               {selectedPost.content.map((paragraph, idx) => (
                 <p key={idx}>{paragraph}</p>
               ))}
-            </div>
-
-            <div className="pt-6 border-t border-[#EBE3DC] flex items-center gap-4">
-              <img
-                src={AUTHOR_ELINEIDE.avatar}
-                alt={AUTHOR_ELINEIDE.name}
-                onError={(e) => {
-                  e.currentTarget.src = 'https://ui-avatars.com/api/?name=Elineide+Silva&background=D4A373&color=fff&size=100';
-                }}
-                className="w-12 h-12 rounded-full object-cover border border-[#EBE3DC]"
-              />
-              <div>
-                <p className="text-sm font-serif font-bold text-[#4A3B32]">
-                  Escrito por {AUTHOR_ELINEIDE.name}
-                </p>
-                <p className="text-xs text-[#8C6D53]">{AUTHOR_ELINEIDE.role}</p>
-              </div>
             </div>
           </div>
         </div>
