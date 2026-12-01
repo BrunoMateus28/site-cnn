@@ -1,31 +1,14 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback } from 'react';
 import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { TESTIMONIALS_DATA } from '../data/basketsData';
 
-const testimonials = [
-  {
-    quote: "Eu não me canso de elogiar o seu trabalho. É muito mais que uma 'simples' cesta de café da manhã. É cuidado com cada detalhe, é capricho, é amor pelo que faz.",
-    author: "Renata Laranjeira"
-  },
-  {
-    quote: "Não tenho como agradecer por essa surpresa, sem palavras. Em cada detalhe senti o carinho, quanto capricho!",
-    author: "Cliente Satisfeita"
-  },
-  {
-    quote: "Foi a melhor opção em disparado! Confio de olhos fechados! Apresentei o trabalho, pessoal confiou em mim e todos amaram cada detalhe!",
-    author: "Jô"
-  },
-  {
-    quote: "Você dá o seu toque pessoal, o que diferencia de outras cestas comuns que são vendidas por aí. Tudo lindo e de muito bom gosto.",
-    author: "Judite"
-  }
-];
-
-const N = testimonials.length;
 const GAP = 32; // gap-8 = 2rem = 32px
-const LOOP_ITEMS = [...testimonials, ...testimonials, ...testimonials];
 
-export default function Testimonials() {
-  // Começa na cópia do meio (índice N) para poder ir para os dois lados
+export default function Testimonials({ items = TESTIMONIALS_DATA }) {
+  const list = items && items.length > 0 ? items : TESTIMONIALS_DATA;
+  const N = list.length;
+  const LOOP_ITEMS = [...list, ...list, ...list];
+
   const [index, setIndex] = useState(N);
   const [animate, setAnimate] = useState(true);
   const [step, setStep] = useState(0);
@@ -33,7 +16,12 @@ export default function Testimonials() {
   const firstItemRef = useRef(null);
   const lockedRef = useRef(false);
 
-  // Mede a largura real do card + gap
+  // Reinicia o índice caso a lista de depoimentos mude dinamicamente
+  useEffect(() => {
+    setAnimate(false);
+    setIndex(list.length);
+  }, [list.length]);
+
   const measure = useCallback(() => {
     if (firstItemRef.current) {
       setStep(firstItemRef.current.offsetWidth + GAP);
@@ -44,34 +32,32 @@ export default function Testimonials() {
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, [measure]);
+  }, [measure, list]);
 
   const move = useCallback((direction) => {
-    if (lockedRef.current) return;
+    if (lockedRef.current || N <= 1) return;
     lockedRef.current = true;
     setAnimate(true);
     setIndex((prev) => prev + direction);
-  }, []);
+  }, [N]);
 
   const nextSlide = useCallback(() => move(1), [move]);
   const prevSlide = useCallback(() => move(-1), [move]);
 
   const goTo = (target) => {
-    const realTarget = N + target; // sempre na cópia do meio
+    const realTarget = N + target;
     if (lockedRef.current || realTarget === index) return;
     lockedRef.current = true;
     setAnimate(true);
     setIndex(realTarget);
   };
 
-  // Autoplay
   useEffect(() => {
+    if (N <= 1) return;
     const timer = setInterval(nextSlide, 5000);
     return () => clearInterval(timer);
-  }, [nextSlide]);
+  }, [nextSlide, N]);
 
-  // Ao terminar a animação, se saiu da cópia do meio, volta para a
-  // posição equivalente nela, sem animação (o salto é imperceptível).
   const handleTransitionEnd = (e) => {
     if (e.target !== e.currentTarget) return;
 
@@ -85,7 +71,6 @@ export default function Testimonials() {
     lockedRef.current = false;
   };
 
-  // Reativa a animação logo após o salto silencioso
   useEffect(() => {
     if (animate) return;
     const id = requestAnimationFrame(() => {
@@ -103,7 +88,6 @@ export default function Testimonials() {
         <p className="text-[#6B5B52] font-light">O que nossos clientes dizem sobre nossas experiências.</p>
       </div>
 
-      {/* Janela visível: sem padding, para não vazar o card vizinho */}
       <div className="max-w-3xl mx-auto overflow-hidden">
         <div
           className={`flex gap-8 ${animate ? 'transition-transform duration-700 ease-in-out' : ''}`}
@@ -112,7 +96,7 @@ export default function Testimonials() {
         >
           {LOOP_ITEMS.map((item, idx) => (
             <div
-              key={idx}
+              key={`${item.id || item.author}-${idx}`}
               ref={idx === 0 ? firstItemRef : null}
               className="w-full shrink-0 bg-white p-8 sm:p-14 rounded-3xl border border-[#EBE3DC] shadow-sm text-center"
             >
@@ -134,37 +118,38 @@ export default function Testimonials() {
         </div>
       </div>
 
-      {/* Controles: seta + bolinhas + seta */}
-      <div className="flex items-center justify-center gap-4 mt-8">
-        <button
-          onClick={prevSlide}
-          className="bg-white hover:bg-[#F4EFEA] text-[#5C4033] p-3 rounded-full border border-[#EBE3DC] shadow-sm transition-colors cursor-pointer"
-          aria-label="Depoimento anterior"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
+      {N > 1 && (
+        <div className="flex items-center justify-center gap-4 mt-8">
+          <button
+            onClick={prevSlide}
+            className="bg-white hover:bg-[#F4EFEA] text-[#5C4033] p-3 rounded-full border border-[#EBE3DC] shadow-sm transition-colors cursor-pointer"
+            aria-label="Depoimento anterior"
+          >
+            <ChevronLeft className="w-5 h-5" />
+          </button>
 
-        <div className="flex items-center gap-2">
-          {testimonials.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => goTo(idx)}
-              className={`h-2.5 rounded-full transition-all cursor-pointer ${
-                activeDot === idx ? 'bg-[#D4A373] w-6' : 'bg-gray-300 w-2.5'
-              }`}
-              aria-label={`Ir para depoimento ${idx + 1}`}
-            />
-          ))}
+          <div className="flex items-center gap-2">
+            {list.map((_, idx) => (
+              <button
+                key={idx}
+                onClick={() => goTo(idx)}
+                className={`h-2.5 rounded-full transition-all cursor-pointer ${
+                  activeDot === idx ? 'bg-[#D4A373] w-6' : 'bg-gray-300 w-2.5'
+                }`}
+                aria-label={`Ir para depoimento ${idx + 1}`}
+              />
+            ))}
+          </div>
+
+          <button
+            onClick={nextSlide}
+            className="bg-white hover:bg-[#F4EFEA] text-[#5C4033] p-3 rounded-full border border-[#EBE3DC] shadow-sm transition-colors cursor-pointer"
+            aria-label="Próximo depoimento"
+          >
+            <ChevronRight className="w-5 h-5" />
+          </button>
         </div>
-
-        <button
-          onClick={nextSlide}
-          className="bg-white hover:bg-[#F4EFEA] text-[#5C4033] p-3 rounded-full border border-[#EBE3DC] shadow-sm transition-colors cursor-pointer"
-          aria-label="Próximo depoimento"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-      </div>
+      )}
     </section>
   );
 }

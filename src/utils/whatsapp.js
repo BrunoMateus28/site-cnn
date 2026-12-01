@@ -1,18 +1,28 @@
 const PHONE_NUMBER = '5521998332822';
 
 export const buildBasketMessage = (basket, selectedItems) => {
-  const activeItems = basket.defaultItems.filter((item) => selectedItems[item.name]);
-  const total = basket.defaultItems.reduce((sum, item) => {
-    return selectedItems[item.name] ? sum + item.price : sum;
-  }, 0);
+  const basePrice = Number(basket.basePrice) || 0;
+  const activeItems = (basket.defaultItems || []).filter((item) => selectedItems[item.name]);
+  const addonsTotal = activeItems.reduce((sum, item) => sum + Number(item.price), 0);
+  const total = basePrice + addonsTotal;
 
-  let message = `Olá! Gostaria de encomendar a *${basket.title}*:\n\n*Itens selecionados:*\n`;
+  let message = `Olá! Gostaria de encomendar a *${basket.title}*`;
+  if (basePrice > 0) {
+    message += ` (Valor base: R$ ${basePrice.toFixed(2)})`;
+  }
+  message += `:\n\n`;
 
-  activeItems.forEach((item) => {
-    message += `- ${item.name} (R$ ${item.price.toFixed(2)})\n`;
-  });
+  if (activeItems.length > 0) {
+    message += `*Adicionais selecionados:*\n`;
+    activeItems.forEach((item) => {
+      message += `- ${item.name} (+ R$ ${Number(item.price).toFixed(2)})\n`;
+    });
+    message += `\n`;
+  } else {
+    message += `*Sem itens adicionais.*\n\n`;
+  }
 
-  message += `\n*Valor Total Estimado:* R$ ${total.toFixed(2)}\n\nPoderia me confirmar os detalhes do pedido?`;
+  message += `*Valor Total Estimado:* R$ ${total.toFixed(2)}\n\nPoderia me confirmar os detalhes do pedido?`;
 
   return message;
 };

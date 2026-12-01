@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import { Calendar, Clock, ArrowRight, X, Award } from 'lucide-react';
 import { AUTHOR_ELINEIDE, BLOG_POSTS } from '../data/blogData';
 
-export default function Blog() {
+export default function Blog({ posts = BLOG_POSTS }) {
   const [selectedPost, setSelectedPost] = useState(null);
+  const displayPosts = posts && posts.length > 0 ? posts : BLOG_POSTS;
 
   return (
     <section id="artigos" className="py-24 bg-[#F4EFEA]/50 border-t border-[#EBE3DC]">
@@ -24,7 +25,7 @@ export default function Blog() {
 
         {/* Grid de Artigos */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {BLOG_POSTS.map((post) => (
+          {displayPosts.map((post) => (
             <article
               key={post.id}
               className="bg-white rounded-3xl p-8 border border-[#EBE3DC] shadow-sm hover:shadow-md transition-all flex flex-col justify-between"
@@ -51,7 +52,7 @@ export default function Blog() {
               <div className="pt-6 mt-6 border-t border-[#F0ECE6] flex items-center justify-between">
                 <span className="text-xs text-[#8C6D53] inline-flex items-center gap-1.5">
                   <Calendar className="w-3.5 h-3.5" />
-                  {new Date(post.date).toLocaleDateString('pt-BR')}
+                  {new Date(post.date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
                 </span>
 
                 <button
@@ -124,9 +125,13 @@ export default function Blog() {
             </div>
 
             <div className="space-y-4 text-[#5C4033] font-light leading-relaxed text-base">
-              {selectedPost.content.map((paragraph, idx) => (
-                <p key={idx}>{paragraph}</p>
-              ))}
+              {Array.isArray(selectedPost.content) ? (
+                selectedPost.content.map((paragraph, idx) => (
+                  <p key={idx}>{paragraph}</p>
+                ))
+              ) : (
+                <p>{selectedPost.content}</p>
+              )}
             </div>
           </div>
         </div>
