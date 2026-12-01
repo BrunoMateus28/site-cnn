@@ -13,14 +13,13 @@ import { BASKETS, TESTIMONIALS_DATA } from './data/basketsData';
 import { BLOG_POSTS } from './data/blogData';
 import { supabase } from './lib/supabase';
 
-export default function App() {
+export default function App({ initialData = {} }) {
   const isAdminRoute = typeof window !== 'undefined' && window.location.pathname === '/gestao-ninho';
 
-  const [baskets, setBaskets] = useState(BASKETS);
-  const [posts, setPosts] = useState(BLOG_POSTS);
-  const [testimonials, setTestimonials] = useState(TESTIMONIALS_DATA);
+  const [baskets, setBaskets] = useState(initialData.baskets || BASKETS);
+  const [posts, setPosts] = useState(initialData.posts || BLOG_POSTS);
+  const [testimonials, setTestimonials] = useState(initialData.testimonials || TESTIMONIALS_DATA);
 
-  // Adiciona meta noindex caso o usuário acesse /gestao-ninho
   useEffect(() => {
     if (!isAdminRoute) return;
 

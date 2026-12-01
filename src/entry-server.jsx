@@ -2,10 +2,10 @@ import React from 'react';
 import { renderToString } from 'react-dom/server';
 import App from './App';
 
-export function render() {
+export function render(initialData = {}) {
   return renderToString(
     <React.StrictMode>
-      <App />
+      <App initialData={initialData} />
     </React.StrictMode>
   );
 }

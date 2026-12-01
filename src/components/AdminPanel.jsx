@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase, uploadImage } from '../lib/supabase';
-import { Plus, Trash2, Edit2, LogOut, Save, X, Image as ImageIcon, Package, FileText, MessageSquareQuote } from 'lucide-react';
+import { Plus, Trash2, Edit2, LogOut, Save, X, Image as ImageIcon, Package, FileText, MessageSquareQuote, RefreshCw } from 'lucide-react';
 
 export default function AdminPanel() {
   const [session, setSession] = useState(null);
@@ -17,6 +17,23 @@ export default function AdminPanel() {
   const [editingBasket, setEditingBasket] = useState(null);
   const [editingPost, setEditingPost] = useState(null);
   const [editingTestimonial, setEditingTestimonial] = useState(null);
+  const [publishing, setPublishing] = useState(false);
+
+  const triggerDeploy = async () => {
+    const hookUrl = import.meta.env.VITE_VERCEL_DEPLOY_HOOK;
+    if (!hookUrl) {
+      alert('Deploy Hook ainda não configurado nas variáveis de ambiente.');
+      return;
+    }
+    setPublishing(true);
+    try {
+      await fetch(hookUrl, { method: 'POST' });
+      alert('Atualização enviada! Em cerca de 30 segundos o Google e os visitantes verão a nova versão estática.');
+    } catch {
+      alert('Erro ao solicitar atualização do site.');
+    }
+    setPublishing(false);
+  };
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
@@ -187,17 +204,27 @@ export default function AdminPanel() {
 
   return (
     <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] pb-20">
-      <header className="bg-white border-b border-[#EBE3DC] px-6 py-4 flex items-center justify-between sticky top-0 z-20">
+      <header className="bg-white border-b border-[#EBE3DC] px-6 py-4 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-20">
         <div className="flex items-center gap-4">
           <h1 className="font-serif text-xl text-[#4A3B32]">Gerenciador — Cesta no Ninho</h1>
           <a href="/" className="text-xs text-[#D4A373] font-medium underline">Abrir site</a>
         </div>
-        <button
-          onClick={() => supabase.auth.signOut()}
-          className="inline-flex items-center gap-1.5 text-xs text-[#5C4033] hover:text-red-600 cursor-pointer"
-        >
-          <LogOut className="w-4 h-4" /> Sair
-        </button>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={triggerDeploy}
+            disabled={publishing}
+            className="inline-flex items-center gap-1.5 bg-[#F4EFEA] hover:bg-[#EBE3DC] text-[#5C4033] px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${publishing ? 'animate-spin' : ''}`} />
+            {publishing ? 'Publicando...' : 'Atualizar SEO / Site Estático'}
+          </button>
+          <button
+            onClick={() => supabase.auth.signOut()}
+            className="inline-flex items-center gap-1.5 text-xs text-[#5C4033] hover:text-red-600 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" /> Sair
+          </button>
+        </div>
       </header>
 
       <div className="max-w-5xl mx-auto px-4 pt-8 space-y-8">
