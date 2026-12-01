@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
-import About from './components/About';
-import Testimonials from './components/Testimonials';
 import BasketCard from './components/BasketCard';
+import Testimonials from './components/Testimonials';
+import About from './components/About';
 import Corporate from './components/Corporate';
-import Blog from './components/Blog';
 import Faq from './components/Faq';
+import Blog from './components/Blog';
 import Footer from './components/Footer';
 import AdminPanel from './components/AdminPanel';
 import { BASKETS, TESTIMONIALS_DATA } from './data/basketsData';
@@ -14,11 +14,24 @@ import { BLOG_POSTS } from './data/blogData';
 import { supabase } from './lib/supabase';
 
 export default function App() {
-  const isAdminRoute = typeof window !== 'undefined' && window.location.pathname === '/admin';
+  const isAdminRoute = typeof window !== 'undefined' && window.location.pathname === '/gestao-ninho';
 
   const [baskets, setBaskets] = useState(BASKETS);
   const [posts, setPosts] = useState(BLOG_POSTS);
   const [testimonials, setTestimonials] = useState(TESTIMONIALS_DATA);
+
+  // Adiciona meta noindex caso o usuário acesse /gestao-ninho
+  useEffect(() => {
+    if (!isAdminRoute) return;
+
+    let metaRobots = document.querySelector('meta[name="robots"]');
+    if (!metaRobots) {
+      metaRobots = document.createElement('meta');
+      metaRobots.name = 'robots';
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.content = 'noindex, nofollow';
+  }, [isAdminRoute]);
 
   useEffect(() => {
     if (isAdminRoute) return;
@@ -71,14 +84,12 @@ export default function App() {
     <div className="min-h-screen bg-[#FDFBF7] text-[#2C221E] font-sans selection:bg-[#E29578] selection:text-white">
       <Header />
       <Hero />
-      <About />
-      <Testimonials items={testimonials} />
 
-      <section id="colecoes" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-[#EBE3DC]">
+      <section id="colecoes" className="py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
           <h2 className="text-3xl sm:text-4xl font-serif text-[#4A3B32]">Nossas Coleções</h2>
           <p className="text-[#6B5B52] font-light">
-            Clique nos itens abaixo para customizar sua cesta em tempo real, veja o valor estimado e envie o pedido diretamente via WhatsApp.
+            Escolha sua cesta base, personalize com itens adicionais em tempo real e envie o pedido diretamente via WhatsApp.
           </p>
         </div>
 
@@ -89,9 +100,11 @@ export default function App() {
         </div>
       </section>
 
+      <Testimonials items={testimonials} />
+      <About />
       <Corporate />
-      <Blog posts={posts} />
       <Faq />
+      <Blog posts={posts} />
       <Footer />
     </div>
   );

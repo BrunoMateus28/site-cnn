@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, Check } from 'lucide-react';
 import { openWhatsAppOrder } from '../utils/whatsapp';
 
 export default function BasketCard({ basket }) {
@@ -8,8 +8,6 @@ export default function BasketCard({ basket }) {
   const [selectedItems, setSelectedItems] = useState(() => {
     const initial = {};
     (basket.defaultItems || []).forEach((item) => {
-      // Se não houver preço base (cestas antigas do fallback), mantém marcado;
-      // Se houver preço base, adicionais começam desmarcados para o cliente somar.
       initial[item.name] = basePrice === 0;
     });
     return initial;
@@ -40,30 +38,44 @@ export default function BasketCard({ basket }) {
             alt={basket.title}
             className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end justify-between p-6">
+          <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent flex items-end justify-between p-6">
             <h3 className="text-2xl font-serif text-white font-medium">{basket.title}</h3>
             {basePrice > 0 && (
-              <span className="bg-white/95 text-[#5C4033] text-xs font-semibold px-3 py-1.5 rounded-full shadow-sm">
-                A partir de R$ {basePrice.toFixed(2)}
+              <span className="bg-white/95 text-[#5C4033] text-xs font-semibold px-3.5 py-1.5 rounded-full shadow-sm">
+                Base: R$ {basePrice.toFixed(2)}
               </span>
             )}
           </div>
         </div>
 
         <div className="p-6 sm:p-8 space-y-6">
-          <p className="text-[#6B5B52] font-light">{basket.description}</p>
+          <div className="space-y-2">
+            {basePrice > 0 && (
+              <span className="inline-block text-[11px] font-semibold uppercase tracking-wider text-[#8C6D53]">
+                Composição Base Inclusa
+              </span>
+            )}
+            <p className="text-[#6B5B52] font-light leading-relaxed">{basket.description}</p>
+          </div>
 
           {basket.defaultItems && basket.defaultItems.length > 0 && (
             <div className="space-y-3">
               <span className="text-xs font-semibold tracking-wider text-[#8C6D53] uppercase block">
-                {basePrice > 0 ? 'Itens Adicionais (Opcional):' : 'Personalize os itens (Marque/Desmarque):'}
+                {basePrice > 0 ? 'Deixe ainda mais especial (Adicionais opcionais):' : 'Personalize os itens (Marque/Desmarque):'}
               </span>
-              <div className="space-y-2.5 bg-[#FDFBF7] p-4 rounded-2xl border border-[#F0ECE6]">
+              <div className="space-y-2 bg-[#FDFBF7] p-3.5 rounded-2xl border border-[#F0ECE6]">
                 {basket.defaultItems.map((item, idx) => {
                   const isChecked = selectedItems[item.name] ?? false;
 
                   return (
-                    <label key={`${basket.id}-${idx}`} className="flex items-center justify-between cursor-pointer group py-1">
+                    <label
+                      key={`${basket.id}-${idx}`}
+                      className={`flex items-center justify-between cursor-pointer px-3 py-2.5 rounded-xl border transition-all ${
+                        isChecked
+                          ? 'bg-[#F4EFEA]/80 border-[#D4A373]/50 shadow-2xs'
+                          : 'bg-transparent border-transparent hover:bg-[#F4EFEA]/40'
+                      }`}
+                    >
                       <div className="flex items-center gap-3">
                         <input
                           type="checkbox"
@@ -75,7 +87,14 @@ export default function BasketCard({ basket }) {
                           {item.name}
                         </span>
                       </div>
-                      <span className="text-xs text-[#8C6D53] font-medium">+ R$ {Number(item.price).toFixed(2)}</span>
+                      <span
+                        className={`text-xs font-medium inline-flex items-center gap-1 ${
+                          isChecked ? 'text-[#5C4033] font-semibold' : 'text-[#8C6D53]'
+                        }`}
+                      >
+                        {isChecked && <Check className="w-3.5 h-3.5 text-[#D4A373]" />}
+                        + R$ {Number(item.price).toFixed(2)}
+                      </span>
                     </label>
                   );
                 })}

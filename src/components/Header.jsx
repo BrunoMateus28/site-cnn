@@ -5,14 +5,14 @@ import { ASSET_IMAGES } from '../data/basketsData';
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-const navItems = [
-  { label: 'A Essência', href: '#sobre' },
-  { label: 'Depoimentos', href: '#depoimentos' },
-  { label: 'Coleções', href: '#colecoes' },
-  { label: 'Corporativo', href: '#corporativo' },
-  { label: 'Artigos', href: '#artigos' },
-  { label: 'Dúvidas', href: '#faq' },
-];
+  const navItems = [
+    { label: 'Coleções', href: '#colecoes' },
+    { label: 'Depoimentos', href: '#depoimentos' },
+    { label: 'A Essência', href: '#sobre' },
+    { label: 'Corporativo', href: '#corporativo' },
+    { label: 'Dúvidas', href: '#faq' },
+    { label: 'Artigos', href: '#artigos' },
+  ];
 
   return (
     <header className="sticky top-0 z-50 bg-[#FDFBF7]/90 backdrop-blur-md border-b border-[#EFECE6]">
