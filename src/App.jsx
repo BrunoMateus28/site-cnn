@@ -9,12 +9,19 @@ import Faq from './components/Faq';
 import Blog from './components/Blog';
 import Footer from './components/Footer';
 import AdminPanel from './components/AdminPanel';
+import ArticlePage from './components/ArticlePage';
 import { BASKETS, TESTIMONIALS_DATA } from './data/basketsData';
 import { BLOG_POSTS } from './data/blogData';
 import { supabase } from './lib/supabase';
+import { slugify } from './utils/slugify';
 
-export default function App({ initialData = {} }) {
-  const isAdminRoute = typeof window !== 'undefined' && window.location.pathname === '/gestao-ninho';
+export default function App({ initialData = {}, currentPath = '/' }) {
+  const pathname = typeof window !== 'undefined' ? window.location.pathname : currentPath;
+  const cleanPath = pathname.replace(/\/+$/, '') || '/';
+
+  const isAdminRoute = cleanPath === '/gestao-ninho';
+  const isArticleRoute = cleanPath.startsWith('/artigos/');
+  const articleSlug = isArticleRoute ? cleanPath.replace('/artigos/', '') : null;
 
   const [baskets, setBaskets] = useState(initialData.baskets || BASKETS);
   const [posts, setPosts] = useState(initialData.posts || BLOG_POSTS);
@@ -77,6 +84,11 @@ export default function App({ initialData = {} }) {
 
   if (isAdminRoute) {
     return <AdminPanel />;
+  }
+
+  if (isArticleRoute) {
+    const activePost = posts.find((p) => slugify(p.title) === articleSlug);
+    return <ArticlePage post={activePost} allPosts={posts} />;
   }
 
   return (

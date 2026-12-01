@@ -1,5 +1,7 @@
 {
+  "cleanUrls": true,
   "rewrites": [
-    { "source": "/gestao-ninho", "destination": "/index.html" }
+    { "source": "/gestao-ninho", "destination": "/index.html" },
+    { "source": "/artigos/:slug", "destination": "/index.html" }
   ]
 }

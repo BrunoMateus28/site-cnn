@@ -1,37 +1,13 @@
 import React from 'react';
-import { Calendar, Clock, ChevronDown, Award } from 'lucide-react';
+import { Calendar, Clock, ArrowRight, Award } from 'lucide-react';
 import { AUTHOR_ELINEIDE, BLOG_POSTS } from '../data/blogData';
+import { slugify } from '../utils/slugify';
 
 export default function Blog({ posts = BLOG_POSTS }) {
   const displayPosts = posts && posts.length > 0 ? posts : BLOG_POSTS;
 
-  // Dados estruturados (JSON-LD) para cada artigo
-  const blogSchema = {
-    '@context': 'https://schema.org',
-    '@type': 'Blog',
-    name: 'Blog Cesta no Ninho',
-    description: 'Dicas de curadoria artesanal, harmonizações e presentes personalizados no Rio de Janeiro.',
-    blogPost: displayPosts.map((post) => ({
-      '@type': 'BlogPosting',
-      headline: post.title,
-      description: post.excerpt,
-      datePublished: post.date,
-      articleBody: Array.isArray(post.content) ? post.content.join('\n\n') : post.content,
-      author: {
-        '@type': 'Person',
-        name: AUTHOR_ELINEIDE.name,
-        jobTitle: AUTHOR_ELINEIDE.role,
-      },
-    })),
-  };
-
   return (
     <section id="artigos" className="py-24 bg-[#F4EFEA]/50 border-t border-[#EBE3DC]">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(blogSchema) }}
-      />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
         
         {/* Cabeçalho da Seção */}
@@ -47,57 +23,52 @@ export default function Blog({ posts = BLOG_POSTS }) {
           </p>
         </div>
 
-        {/* Lista de Artigos (Todos os parágrafos já presentes no HTML para o Googlebot) */}
-        <div className="grid grid-cols-1 gap-8 max-w-4xl mx-auto">
-          {displayPosts.map((post) => (
-            <article
-              key={post.id}
-              id={`artigo-${post.id}`}
-              className="bg-white rounded-3xl p-8 border border-[#EBE3DC] shadow-sm transition-all space-y-4"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#8C6D53]">
-                <span className="bg-[#FDFBF7] border border-[#EBE3DC] px-3 py-1 rounded-full font-medium">
-                  {post.category}
-                </span>
-                <div className="flex items-center gap-4">
-                  <span className="inline-flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5" /> {post.readTime}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
+        {/* Grade de Artigos com Links Reais (/artigos/slug) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {displayPosts.map((post) => {
+            const articleUrl = `/artigos/${slugify(post.title)}`;
+
+            return (
+              <article
+                key={post.id}
+                className="bg-white rounded-3xl p-8 border border-[#EBE3DC] shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-6"
+              >
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between text-xs text-[#8C6D53]">
+                    <span className="bg-[#FDFBF7] border border-[#EBE3DC] px-3 py-1 rounded-full font-medium">
+                      {post.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5" /> {post.readTime}
+                    </span>
+                  </div>
+
+                  <h3 className="text-xl font-serif font-semibold text-[#5C4033] leading-snug">
+                    <a href={articleUrl} className="hover:text-[#D4A373] transition-colors">
+                      {post.title}
+                    </a>
+                  </h3>
+
+                  <p className="text-sm text-[#6B5B52] font-light leading-relaxed line-clamp-3">
+                    {post.excerpt}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-[#F0ECE6] flex items-center justify-between">
+                  <span className="text-xs text-[#8C6D53] inline-flex items-center gap-1.5">
                     <Calendar className="w-3.5 h-3.5" />
                     {new Date(post.date).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}
                   </span>
+                  <a
+                    href={articleUrl}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-[#5C4033] hover:text-[#D4A373] transition-colors"
+                  >
+                    Ler artigo <ArrowRight className="w-4 h-4" />
+                  </a>
                 </div>
-              </div>
-
-              <h3 className="text-2xl font-serif font-semibold text-[#5C4033] leading-snug">
-                {post.title}
-              </h3>
-
-              <p className="text-base text-[#6B5B52] font-light leading-relaxed">
-                {post.excerpt}
-              </p>
-
-              {/* Tag nativa <details> mantém todo o texto no DOM desde o carregamento */}
-              <details className="group pt-2 border-t border-[#F0ECE6]">
-                <summary className="list-none cursor-pointer inline-flex items-center gap-1.5 text-sm font-medium text-[#5C4033] hover:text-[#D4A373] transition-colors select-none">
-                  <span className="group-open:hidden">Ler artigo completo</span>
-                  <span className="hidden group-open:inline">Recolher artigo</span>
-                  <ChevronDown className="w-4 h-4 transition-transform duration-200 group-open:rotate-180" />
-                </summary>
-
-                <div className="mt-5 space-y-4 text-[#5C4033] font-light leading-relaxed text-base pt-4 border-t border-[#F0ECE6]">
-                  {Array.isArray(post.content) ? (
-                    post.content.map((paragraph, idx) => (
-                      <p key={idx}>{paragraph}</p>
-                    ))
-                  ) : (
-                    <p>{post.content}</p>
-                  )}
-                </div>
-              </details>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         {/* Cartão da Fundadora - Elineide Silva */}
